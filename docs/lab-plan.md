@@ -81,6 +81,34 @@ pas par un domaine (le domaine des personnes est déjà connu), et les sous-type
 
 Suite : guide d'annotation, tirage stratifié des 1 500 phrases, outil d'annotation, puis modèle de base.
 
+### 0.2 État et reprise (18 décembre 2026)
+
+**Fait** : guide (`lab/annotation/guide.md`), tirage des 1 500 phrases (`lab tirage`), outil d'annotation sur la
+VM (`/annoter`, `backend/app/annotation.py`), pré-annotation des 1 200 phrases hors accord (Claude, à la main,
+par lots ; 3 en « mauvaise personne »), jeu de données (`lab dataset`), scores communs (`lab score`), accord
+(`lab accord`). Tests : `cd lab && uv run pytest`.
+
+**En cours** : annotation. Au 18/12 : elias 21 phrases (les 1 200 avec propositions d'abord, puis les 300 de
+l'accord à l'aveugle, en fin de liste) ; annot2 61 / 300 (accord seulement). Liens d'annotation : jetons dans
+`/srv/linkguessr/.env` (`ANNOT_TOKENS`), à ne jamais publier.
+
+**Ensuite** : dès ≈ 500 phrases, l'utilisateur code le modèle de base (TF-IDF + régression logistique) avec les
+explications de Claude, écrit ses prédictions en JSONL (`{"ordre", "labels", "cotoyes"}`) et les note avec
+`lab score` (sur `val` ; `test` une seule fois, à la fin). Puis accord et arbitrage (`desaccords.jsonl` →
+`arbitrage.jsonl`), CamemBERT (texte masqué contre balisé), banc d'essai LLM local (Ollama : télécharger des
+modèles publics, ex. `qwen2.5:7b`), prédiction des 6 M phrases, regroupement par lien, Hugging Face, article.
+
+**Pour la version 2 du guide** (à trancher avec les désaccords) :
+- « rencontre » sans autre nature (≈ 20 des 42 « inclassable » de la pré-annotation) : nouveau sous-type ?
+- côtoyés et collaboration : oui si le travail commun les met forcément ensemble (acteur et réalisateur, même
+  troupe ou équipe) ; incertain sinon (deux acteurs d'une grosse distribution, compositeur, coauteurs) ;
+- influence de style (« se tourne vers le réalisme de B ») : matériau, côtoyés incertain ;
+- soutien politique sans autre relation : pas de sous-type clair.
+
+**Hors du dépôt** (seulement sur le PC fixe) : `pipeline/data/` (phrases, tirage, propositions, annotations
+rapatriées, `dataset.parquet`), accès ssh à la VM (`ek-hub`), GPU et Ollama. Depuis une session dans le cloud :
+lecture et écriture de code seulement ; rapatrier les annotations, entraîner et déployer demandent le PC fixe.
+
 ---
 
 ## 1. Inventaire des données
